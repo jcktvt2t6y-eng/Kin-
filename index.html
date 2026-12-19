@@ -1,0 +1,47 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kiné</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kiné">
+<meta name="theme-color" content="#07080D">
+<style>
+:root{--card:#14161F;--ink:#F3F4F9;--line:#2A2D3A;--kcol:#3E63DD}
+html,body{margin:0;background:#07080D;color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;min-height:100vh}
+.w{max-width:440px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) 22px 40px;text-align:center}
+img{width:96px;height:96px;border-radius:22px}h1{margin:14px 0 4px;font-size:28px}p{opacity:.8}
+.b{display:block;width:100%;margin-top:12px;padding:14px;border-radius:12px;border:0;font:600 16px system-ui,-apple-system,sans-serif;background:var(--kcol);color:#fff}
+.tip{margin-top:26px;padding:14px;border-radius:12px;background:var(--card);text-align:left;font-size:14px}
+</style></head><body data-nochip><div class="w">
+<img src="icon-180.png" alt=""><h1>Kiné</h1><p data-s>Chargement…</p>
+<button class="b" data-go hidden>Ouvrir mes cours</button>
+<button class="b" data-log hidden>Se connecter</button>
+<div class="tip" data-tip hidden>📱 <b>Pour l'avoir comme une app</b> : dans Safari, touche le bouton Partager (carré avec une flèche), puis « Sur l'écran d'accueil ». Ensuite, ouvre Kiné depuis son icône.</div>
+</div>
+<script src="ksync.js"></script>
+<script>
+(function(){
+  var S=document.querySelector("[data-s]"),go=document.querySelector("[data-go]"),lg=document.querySelector("[data-log]");
+  var standalone=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+  if(!standalone&&/iPhone|iPad/.test(navigator.userAgent))document.querySelector("[data-tip]").hidden=false;
+  function enter(){location.href="app/index.html";}
+  function ready(){
+    if(!("serviceWorker" in navigator)){S.textContent="Ce navigateur ne peut pas ouvrir Kiné hors ligne.";return;}
+    return navigator.serviceWorker.register("sw.js").then(function(){return navigator.serviceWorker.ready;});
+  }
+  function state(){
+    var x=KSYNC.session();
+    if(!x){S.textContent="Connecte-toi avec ton compte Kiné.";lg.hidden=false;go.hidden=true;return;}
+    S.textContent="Connecté : "+x.m;lg.hidden=true;go.hidden=false;
+  }
+  lg.onclick=function(){KSYNC.open();};
+  go.onclick=function(){KSYNC.tok().then(function(x){if(x)setTimeout(enter,150);else state();});};
+  KSYNC.on(state);KSYNC.onLogin=function(){KSYNC.tok().then(function(x){if(x)setTimeout(enter,300);});};
+  Promise.resolve(ready()).then(function(){
+    state();
+    var x=KSYNC.session();
+    if(x&&!sessionStorage.getItem("kine.stay"))KSYNC.tok().then(function(t){if(t)setTimeout(enter,400);else state();});
+  });
+})();
+</script></body></html>
