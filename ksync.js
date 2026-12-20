@@ -1,5 +1,7 @@
 /* Kiné : synchro de la progression entre le Mac et le téléphone (espace en ligne privé Supabase) */
 (function(){
+  /* iPhone / téléphone : classe kphone sur <html> (jamais dans l'app Mac) */
+  try { if (location.protocol !== "kine:" && window.KSYNC_TEST_ELECTRON !== true && (matchMedia("(max-width:820px)").matches || /iPhone|iPod/.test(navigator.userAgent))) document.documentElement.classList.add("kphone"); } catch(e){}
   if (window.KSYNC) return;
   var U = "https://exhwkkucnkdwsqbrblln.supabase.co", K = "sb_publishable_HxGfOrJfSR1eGoBXJqFdaQ_Lb7D2Xmv", EMAIL = "srousseau2006@gmail.com";
   var LS; try { LS = window.localStorage; } catch (e) { return; }
@@ -265,7 +267,7 @@
     var path = location.pathname.replace(/\/+$/, "/");
     var home = /\/(index\.html)?$/.test(path) && !/\/(vitalis|osteon|kytos|kinetix|histo|psyche|salus|pgk|vecta|haptos|motio|mnemon|intro)\//.test(path);
     var tab = /\/tableau\//.test(path);
-    if ((!home && !tab) || document.querySelector("[data-nochip]")) return;
+    if ((!home && !tab) || document.querySelector("[data-nochip]") || window !== window.top || document.documentElement.classList.contains("kphone")) return;
     style();
     var c = document.createElement("button"); c.type = "button"; c.className = "ksy-chip";
     function upd(){ var x = sess(); c.textContent = x ? "☁︎ Synchro ✓ " + ago(+g(LKEY)) : "☁︎ Synchroniser mon téléphone"; }
